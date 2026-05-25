@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গুড্ডি এন্টারপ্রাইজ - ডেক্সটপ বিলিং সফটওয়্যার</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* সফটওয়্যার বেসিক স্টাইল */
+        body { margin: 0; padding: 0; font-family: 'Tiro Bangla', sans-serif; background-color: #e9ecef; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        
+        /* সফটওয়্যার টপ বার (হেডার) */
+        .app-header { background: linear-gradient(90deg, #1a252f 0%, #2c3e50 100%); color: white; padding: 12px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 100; }
+        .app-header h2 { margin: 0; font-size: 22px; font-weight: bold; letter-spacing: 1px; }
+        
+        /* সফটওয়্যার বডি */
+        .app-body { display: flex; flex: 1; overflow: hidden; }
+        
+        /* বাম পাশের এন্ট্রি প্যানেল */
+        .left-panel { flex: 1; padding: 25px; overflow-y: auto; background: #e9ecef; }
+        .control-panel { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); max-width: 950px; margin: auto; }
+        
+        /* ডান পাশের লাইভ পিডিএফ ভিউয়ার প্যানেল */
+        .right-panel { width: 230mm; background: #525659; overflow-y: auto; padding: 30px 0; display: flex; flex-direction: column; align-items: center; box-shadow: -5px 0 15px rgba(0,0,0,0.1); }
+        .live-preview { background: #fff; padding: 40px; width: 210mm; min-height: 297mm; box-sizing: border-box; box-shadow: 0 5px 25px rgba(0,0,0,0.5); position: relative; z-index: 1; display: flex; flex-direction: column; }
+
+        /* জলছাপ (Watermark) ডিজাইন */
+        .watermark { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 80px; color: rgba(0,0,0,0.04); font-weight: bold; pointer-events: none; white-space: nowrap; z-index: -1; user-select: none; }
+
+        /* ইনপুট ডিজাইন */
+        .row { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: flex-end; }
+        .col { flex: 1; display: flex; flex-direction: column; min-width: 100px; }
+        label { font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #444; }
+        input, select, textarea { padding: 8px; border: 1px solid #ced4da; border-radius: 5px; font-size: 14px; outline: none; transition: 0.2s; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { border-color: #007bff; box-shadow: 0 0 5px rgba(0,123,255,0.3); }
+        input:disabled { background-color: #f8f9fa; cursor: not-allowed; }
+
+        .btn { padding: 9px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: #fff; font-size: 14px; transition: 0.2s; }
+        .btn-primary { background-color: #007bff; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-warning { background-color: #ff9800; color: #000; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        .btn-warning:hover { background-color: #e08600; transform: translateY(-1px); }
+        .btn-success { background-color: #28a745; box-shadow: 0 4px 6px rgba(0,0,0,0.2); margin-left: auto; }
+        .btn-success:hover { background-color: #218838; transform: translateY(-1px); }
+        .btn-danger { background-color: #dc3545; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        .btn-danger:hover { background-color: #c82333; transform: translateY(-1px); }
+        .btn-info { background-color: #17a2b8; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        .btn-info:hover { background-color: #138496; transform: translateY(-1px); }
+        .btn-drive { background-color: #673ab7; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        .btn-drive:hover { background-color: #512da8; transform: translateY(-1px); }
+
+        .live-calc { background: #e9ecef; padding: 8px; border-radius: 5px; text-align: center; font-weight: bold; height: 18px; border: 1px solid #ccc; font-size: 14px; }
+
+        /* কপি ব্যাজ */
+        .copy-badge { position: absolute; top: 0; right: 0; font-size: 12px; font-weight: bold; color: #000; border: 1px dashed #000; padding: 2px 8px; border-radius: 4px; background: transparent; z-index: 10; opacity: 0.3; }
+
+        /* PAID ব্যাজ */
+        .paid-badge { border: 3px dashed #28a745; color: #28a745; font-size: 24px; font-weight: bold; padding: 4px 20px; border-radius: 6px; transform: rotate(-12deg); display: inline-block; margin-top: 15px; letter-spacing: 2px; box-shadow: 0 0 8px rgba(40, 167, 69, 0.15); }
+        
+        /* নতুন বিলের হেডার ডিজাইন */
+        .bill-header { border-bottom: 1px solid #555; padding-bottom: 8px; margin-bottom: 12px; }
+        .bill-info { margin-bottom: 10px; font-size: 15px; width: 100%; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 6px; gap: 15px; }
+        .info-group { display: flex; align-items: center; flex: 1; }
+        .info-group strong { white-space: nowrap; margin-right: 5px; color: #222; }
+        .info-val { border-bottom: 1px dotted #555; flex: 1; min-height: 18px; padding-left: 5px; text-align: left; }
+
+        /* টেবিল ডিজাইন */
+        .bill-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; }
+        .bill-table th, .bill-table td { border: 1px solid #444; padding: 5px; text-align: center; font-size: 14px; }
+        .bill-table th { background-color: #f9f9f9; font-weight: bold; color: #222; }
+
+        .bill-footer { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 5px; }
+        .words-box { flex: 1; font-size: 14px; display: flex; flex-direction: column; padding-right: 20px; color: #222; align-items: flex-start; }
+        
+        .total-box table { width: 320px; border-collapse: collapse; border: 1.5px solid #222; height: auto; }
+        .total-box td { border: 1px solid #444; padding: 3px 10px; text-align: left; font-size: 14px; color: #111; height: auto; }
+        .total-box tr td:first-child { font-weight: bold; width: 55%; border-right: 1px solid #444; }
+        .total-box tr td:last-child { font-weight: bold; }
+        .total-box .grand td { border-top: 1.5px solid #222 !important; font-weight: bold; font-size: 16px; background-color: #f8f9fa; }
+
+        /* স্বাক্ষর নিচে রাখার ট্রিক */
+        .signatures { display: flex; justify-content: space-between; margin-top: auto; padding-top: 30px; font-size: 14px; color: #222; }
+        .sig-line { border-top: 1px solid #222; width: 140px; text-align: center; padding-top: 4px; }
+        
+        .footer-greetings { text-align: center; margin-top: 15px; border-top: 1px dashed #bbb; padding-top: 8px; }
+        .footer-greetings p { margin: 2px 0; }
+        .footer-greetings .thanks { font-weight: bold; font-size: 14px; color: #333; }
+        .footer-greetings .policy { font-size: 12px; color: #555; }
+
+        .action-edit { color: #007bff; cursor: pointer; background: none; border: none; font-weight: bold; margin-right: 10px; font-size: 14px; }
+        .action-del { color: #dc3545; cursor: pointer; background: none; border: none; font-weight: bold; font-size: 16px; }
+
+        /* ডাইনামিক জমার ঘরগুলোর স্টাইল */
+        .adv-row { background: #f1f3f5; padding: 15px; border-radius: 5px; border-left: 4px solid #007bff; margin-bottom: 10px; display: none; align-items: center; gap: 12px; }
+        .adv-row.visible { display: flex; }
+
+        /* ডাইনামিক অটো-অ্যাডজাস্ট */
+        .compact .bill-table th, .compact .bill-table td { padding: 4px; font-size: 13px; }
+        .compact .signatures { padding-top: 25px; }
+        
+        .super-compact .bill-header h1 { font-size: 26px !important; }
+        .super-compact .bill-info { font-size: 13px; margin-bottom: 8px; }
+        .super-compact .info-row { margin-bottom: 4px; }
+        .super-compact .bill-table th, .super-compact .bill-table td { padding: 3px; font-size: 12px; }
+        .super-compact .total-box td { font-size: 12px; padding: 2px 8px; }
+        .super-compact .signatures { padding-top: 20px; }
+        .super-compact .footer-greetings { margin-top: 12px; }
+        
+        .ultra-compact .bill-header h1 { font-size: 24px !important; }
+        .ultra-compact .bill-header { margin-bottom: 8px; padding-bottom: 5px; }
+        .ultra-compact .bill-info { font-size: 12px; margin-bottom: 5px; }
+        .ultra-compact .info-row { margin-bottom: 2px; }
+        .ultra-compact .info-val { min-height: 14px; }
+        .ultra-compact .bill-table th, .ultra-compact .bill-table td { padding: 2px; font-size: 11px; }
+        .ultra-compact .total-box td { font-size: 11px; padding: 2px 6px; }
+        .ultra-compact .words-box { font-size: 12px; }
+        .ultra-compact .signatures { padding-top: 15px; font-size: 12px; }
+        .ultra-compact .footer-greetings { margin-top: 8px; padding-top: 4px; }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center; }
+        .modal-content { background-color: #fff; padding: 25px; border-radius: 8px; width: 90%; max-width: 1000px; max-height: 85vh; overflow-y: hidden; position: relative; box-shadow: 0 5px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column; }
+        .close-btn { position: absolute; right: 20px; top: 15px; font-size: 28px; font-weight: bold; cursor: pointer; color: #888; z-index: 10; }
+        .close-btn:hover { color: #d9534f; }
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        .history-table th, .history-table td { border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 14px; }
+        .history-table th { background-color: #f4f4f4; position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .history-table tr:hover { background-color: #f9f9f9; }
+
+        .print-area { display: none; }
+
+        @media print {
+            @page { size: A4; margin: 0; }
+            body { background: none; padding: 0; display: block; height: auto; overflow: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            .print-area { display: block; }
+            .print-page { width: 210mm; height: 297mm; max-height: 297mm; overflow: hidden; background: white; padding: 15mm; box-sizing: border-box; page-break-after: always; position: relative; z-index: 1; display: flex; flex-direction: column; }
+            .print-page:last-child { page-break-after: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-header no-print">
+    <h2>💻 গুড্ডি এন্টারপ্রাইজ - ডেক্সটপ পিওএস (POS)</h2>
+    <div style="display: flex; align-items: center;">
+        <span style="font-size: 13px; margin-right: 15px; color: #b0c4de;">(শর্টকাট: Ctrl+S = Save, Ctrl+P = Print)</span>
+        <button class="btn" style="margin-right: 10px; background: #fff; color: #2c3e50;" onclick="document.getElementById('drive_modal').style.display='flex'">⚙️ ড্রাইভ লিংক</button>
+        <button class="btn btn-info" style="margin-right: 10px;" onclick="showHistory()">🗂️ পুরনো বিলসমূহ</button>
+        <button class="btn btn-danger" style="margin-right: 10px;" onclick="clearAndSaveData()">💾 সেভ ও নতুন বিল</button>
+        
+        <button class="btn btn-primary" style="margin-right: 10px; font-size: 15px;" onclick="downloadPDF()">⬇️ পিডিএফ ডাউনলোড</button>
+        
+        <button class="btn btn-drive" style="margin-right: 10px; font-size: 15px;" onclick="savePdfToDrive()">☁️ ড্রাইভে সেভ</button>
+        <button class="btn btn-success" style="font-size: 15px;" onclick="window.print()">🖨️ প্রিন্ট (২ কপি)</button>
+    </div>
+</div>
+
+<div class="app-body no-print">
+    
+    <div class="left-panel">
+        <div class="control-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 15px;">
+                <h3 style="margin: 0; color: #1a252f;">ইনভয়েস ডাটা এন্ট্রি</h3>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="background: #fff3cd; padding: 5px 10px; border-radius: 5px; border: 1px solid #ffeeba; display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" id="i_demo" onchange="toggleDemoNote(); syncLive();" style="cursor: pointer;">
+                        <label for="i_demo" style="font-size: 13px; font-weight: bold; color: #856404; cursor: pointer; margin: 0;">Demo Bill</label>
+                    </div>
+                    <button class="btn btn-danger" style="padding: 5px 12px; font-size: 13px;" onclick="if(confirm('সব ডাটা মুছে নতুন এন্ট্রি শুরু করতে চান?')) clearEditor()">🧹 Reset</button>
+                    <span id="sync_status" style="color: #673ab7; font-size: 12px; font-weight: bold; display: none;">☁️ আপলোড হচ্ছে...</span>
+                    <span id="save_status" style="color: #28a745; font-size: 12px; font-weight: bold; display: none;">✔ অটো-সেভড (Draft)</span>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col" style="flex: 1;"><label>চালান/বিল নং</label><input type="text" id="i_bill" placeholder="Bill No" oninput="syncLive()"></div>
+                <div class="col" style="flex: 2;"><label>গ্রাহকের নাম</label><input type="text" id="i_name" placeholder="Customer Name" oninput="syncLive()"></div>
+                <div class="col" style="flex: 1.5;"><label>ফোন নম্বর</label><input type="text" id="i_phone" placeholder="Mobile Number" oninput="syncLive()"></div>
+                <div class="col" style="flex: 2;"><label>ঠিকানা</label><input type="text" id="i_addr" placeholder="Address" oninput="syncLive()"></div>
+                <div class="col" style="flex: 1;"><label>তারিখ</label><input type="date" id="i_date" oninput="syncLive()"></div>
+            </div>
+
+            <div class="row" id="demo_note_row" style="display: none; background: #e3f2fd; padding: 15px; border-radius: 6px; border: 1px solid #bbdefb; margin-bottom: 18px;">
+                <div class="col" style="width: 100%;">
+                    <label style="color: #0d47a1; font-weight: bold;">ডেমো বিল নোট (প্রয়োজনীয় স্পেসিফিকেশন)</label>
+                    <textarea id="i_demo_note" placeholder="যেমনঃ&#10;Aluminium : Altech&#10;Glass: Refl. Lake Blue mm" oninput="syncLive()" style="width:100%; height:65px; padding:8px; border:1px solid #ced4da; border-radius:5px; resize:none; outline:none; font-size:14px; margin-top:5px;"></textarea>
+                </div>
+            </div>
+
+            <div class="row" style="background: #f8f9fa; padding: 20px; border-radius: 6px; border: 1px solid #dee2e6;">
+                <div class="col" style="flex: 1.5;">
+                    <label>আইটেম ক্যাটাগরি</label>
+                    <select id="i_type" onchange="lockInputs()">
+                        <option value="জানালা">জানালা</option>
+                        <option value="ফ্যানলাইট">ফ্যানলাইট</option>
+                        <option value="ওয়ান শাটার">ওয়ান শাটার</option>
+                        <option value="টু শাটার">টু শাটার</option>
+                        <option value="পার্টিশান">পার্টিশান</option>
+                        <option value="ফিক্সড">ফিক্সড</option>
+                        <option value="সিঁড়ি">সিঁড়ি</option>
+                        <option value="সিলিং">সিলিং</option>
+                        <option value="গ্লাস">গ্লাস (Glass)</option>
+                        <option value="পরিবহন খরচ">পরিবহন খরচ</option>
+                        <option value="পর্দা">পর্দা</option>
+                        <option value="অন্যান্য" style="font-weight: bold; color: blue;">অন্যান্য (লিখে দিন)</option>
+                    </select>
+                    
+                    <select id="i_sub_type" style="display: none; margin-top: 10px;" onchange="lockInputs()">
+                        <option value="৩/৪ নাগিন ক্লাম">৩/৪ নাগিন ক্লাম</option>
+                        <option value='১" নাগিন ক্লাম'>১" নাগিন ক্লাম</option>
+                        <option value="৩/৪ ৪ হোল নাগিন ক্লাম">৩/৪ ৪ হোল নাগিন ক্লাম</option>
+                        <option value='১" ৪ হোল নাগিন ক্লাম'>১" ৪ হোল নাগিন ক্লাম</option>
+                        <option value="৩/৪ চায়না নাগিন ক্লাম">৩/৪ চায়না নাগিন ক্লাম</option>
+                        <option value='১" চায়না নাগিন ক্লাম'>১" চায়না নাগিন ক্লাম</option>
+                        <option value="৩/৪ ড্রাগন ক্লাম">৩/৪ ড্রাগন ক্লাম</option>
+                        <option value='১" ড্রাগন ক্লাম'>১" ড্রাগন ক্লাম</option>
+                        <option value="৩/৪ ডিজিটাল ক্লাম">৩/৪ ডিজিটাল ক্লাম</option>
+                        <option value='১" ডিজিটাল ক্লাম'>১" ডিজিটাল ক্লাম</option>
+                        <option value='১" হোল SS পাইপ'>১" হোল SS পাইপ</option>
+                        <option value='৩/৪" হোল SS পাইপ'>৩/৪" হোল SS পাইপ</option>
+                        <option value="SS Screw">SS Screw</option>
+                        <option value="রয়েল প্লাগ">রয়েল প্লাগ</option>
+                        <option value="মজুরী">মজুরী</option>
+                        <option value="ভাড়া">ভাড়া</option>
+                        <option value="অন্যান্য" style="font-weight: bold; color: blue;">অন্যান্য (লিখে দিন)</option>
+                    </select>
+
+                    <input type="text" id="i_custom_text" placeholder="আইটেমের নাম লিখুন" style="display: none; margin-top: 10px; border: 1px solid #007bff; box-shadow: 0 0 5px rgba(0,123,255,0.2);" oninput="liveCalc()">
+                </div>
+                
+                <div class="col"><label>দৈর্ঘ্য (H)</label><input type="number" id="i_h" step="any" oninput="liveCalc()" onkeydown="addEnter(event)"></div>
+                <div class="col"><label>প্রস্থ (W)</label><input type="number" id="i_w" step="any" oninput="liveCalc()" onkeydown="addEnter(event)"></div>
+                
+                <div class="col">
+                    <label>পরিমাণ (পিস)</label>
+                    <input type="number" id="i_pc" oninput="liveCalc()" onkeydown="addEnter(event)" value="1">
+                </div>
+                
+                <div class="col"><label>Rate (দর)</label><input type="number" id="i_r" oninput="liveCalc()" onkeydown="addEnter(event)"></div>
+                
+                <div class="col"><label>সর্বমোট (Sqft)</label><div class="live-calc" id="l_tft" style="color: #17a2b8;">-</div></div>
+                <div class="col"><label>মোট টাকা</label><div class="live-calc" id="l_amt" style="color: #28a745;">০/-</div></div>
+                
+                <div class="col" style="flex: none;">
+                    <button class="btn btn-primary" id="addBtn" onclick="pushItem()">➕ যোগ করুন</button>
+                </div>
+            </div>
+
+            <div class="row" style="margin-bottom: 15px; align-items: center; background: #e9ecef; padding: 15px; border-radius: 6px; border: 1px solid #dee2e6;">
+                <div class="col" style="flex: none; width: 180px;"><label>পূর্বের বকেয়া (+)</label><input type="number" id="i_due" oninput="syncLive()" placeholder="0"></div>
+                <div class="col" style="align-self: center; margin-left: auto;">
+                    <button class="btn btn-info" id="add_adv_btn" onclick="addDepositRow()">➕ জমার ঘর যোগ করুন</button>
+                </div>
+            </div>
+
+            <div id="deposit_container"></div>
+
+            <div class="row" style="margin-top: 5px; margin-bottom: 15px; align-items: center; background: #e9ecef; padding: 15px; border-radius: 6px; border: 1px solid #dee2e6;">
+                <div class="col" style="flex: none; width: 180px;"><label>সর্বশেষ ডিসকাউন্ট (-)</label><input type="number" id="i_discount" oninput="syncLive()" placeholder="0"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="live-preview" id="preview_box"></div>
+    </div>
+
+</div>
+
+<div id="drive_modal" class="modal no-print">
+    <div class="modal-content" style="max-width: 500px; height: auto;">
+        <span class="close-btn" onclick="document.getElementById('drive_modal').style.display='none'">&times;</span>
+        <h3 style="margin-top:0; color:#1a252f;">☁️ গুগল ড্রাইভ সেটিং</h3>
+        <p style="font-size: 14px; color: #555;">আপনার Apps Script থেকে পাওয়া URL লিংকটি নিচের বক্সে পেস্ট করুন:</p>
+        <input type="text" id="drive_url_input" placeholder="https://script.google.com/macros/s/..../exec" style="width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #007bff; border-radius: 5px; box-sizing: border-box;">
+        <button class="btn btn-primary" style="width: 100%;" onclick="saveDriveUrl()">লিংক সেভ করুন</button>
+        <p id="url_save_msg" style="color: green; font-weight: bold; text-align: center; display: none; margin-top: 10px;">✔ লিংক সফলভাবে সেভ হয়েছে!</p>
+    </div>
+</div>
+
+<div id="history_modal" class="modal no-print"></div>
+
+<div class="print-area">
+    <div class="print-page" id="print_client"></div>
+    <div class="print-page" id="print_shop"></div>
+</div>
+
+<script>
+    let items = [];
+    let editIndex = -1;
+    let saveTimeout;
+    let depositCount = 0; 
+
+    function incrementBillNo(billStr) {
+        if (!billStr) return "00001";
+        let match = billStr.match(/(\d+)$/);
+        if (match) {
+            let numStr = match[1];
+            let num = parseInt(numStr, 10) + 1;
+            let newNumStr = String(num).padStart(numStr.length, '0');
+            return billStr.substring(0, match.index) + newNumStr;
+        }
+        return billStr + "1";
+    }
+
+    window.onload = function() {
+        document.getElementById('drive_url_input').value = localStorage.getItem('guddi_drive_url') || '';
+        loadFromPC();
+    };
+
+    function toggleDemoNote() {
+        const isDemo = document.getElementById('i_demo').checked;
+        document.getElementById('demo_note_row').style.display = isDemo ? 'flex' : 'none';
+    }
+
+    function getOrdinal(n) {
+        const ordinals = ["", "১ম", "২য়", "৩য়", "৪র্থ", "৫ম", "৬ষ্ঠ", "৭ম", "৮ম", "৯ম", "১০ম"];
+        if (n <= 10) return ordinals[n];
+        return en2bn(n) + " নং";
+    }
+
+    function clearDepositRows() {
+        document.getElementById('deposit_container').innerHTML = '';
+        depositCount = 0;
+    }
+
+    function addDepositRow(amt = '', date = '') {
+        depositCount++;
+        let container = document.getElementById('deposit_container');
+        let div = document.createElement('div');
+        div.className = 'adv-row visible';
+        div.id = 'adv_row_' + depositCount;
+        
+        let labelName = getOrdinal(depositCount) + ' জমা (-)';
+        let html = `
+            <div class="col" style="flex: none; width: 180px;">
+                <label>${labelName}</label>
+                <input type="number" id="i_adv${depositCount}" value="${amt}" oninput="syncLive()" placeholder="0">
+            </div>
+            <div class="col" style="flex: none; width: 180px;">
+                <label>তারিখ</label>
+                <input type="date" id="i_adv_date${depositCount}" value="${date}" oninput="syncLive()">
+            </div>
+        `;
+        if (depositCount > 1) {
+            html += `<button class="btn btn-danger" style="padding: 9px 12px; margin-top: 24px;" onclick="removeDepositRow(${depositCount})">✖ মুছুন</button>`;
+        }
+        div.innerHTML = html;
+        container.appendChild(div);
+    }
+
+    function removeDepositRow(id) {
+        let row = document.getElementById('adv_row_' + id);
+        if(row) {
+            row.parentNode.removeChild(row);
+            syncLive(true);
+        }
+    }
+
+    function saveDriveUrl() {
+        var url = document.getElementById('drive_url_input').value;
+        localStorage.setItem('guddi_drive_url', url);
+        document.getElementById('url_save_msg').style.display = 'block';
+        setTimeout(()=> document.getElementById('drive_modal').style.display = 'none', 1500);
+        setTimeout(()=> document.getElementById('url_save_msg').style.display = 'none', 2000);
+    }
+
+    // নতুন ফাংশন: পিসিতে সরাসরি পিডিএফ ডাউনলোড করার জন্য
+    function downloadPDF() {
+        const billNo = document.getElementById('i_bill').value || "Draft";
+        const customerName = document.getElementById('i_name').value || "Customer";
+        const fileName = `Invoice_${billNo}_${customerName}.pdf`;
+        
+        // ডানদিকের সরাসরি স্ক্রিনের ভিউটি ক্যাপচার করবে (সাদা হওয়ার সম্ভাবনা জিরো)
+        const element = document.getElementById('preview_box');
+
+        const opt = {
+            margin:       0,
+            filename:     fileName,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save();
+    }
+
+    // আগের সিম্পল পদ্ধতি: স্ক্রিনের ভিউটিই ড্রাইভে পাঠাবে (কোনো হিডেন ট্রিক ছাড়া)
+    function savePdfToDrive() {
+        var driveUrl = localStorage.getItem('guddi_drive_url');
+        if(!driveUrl) {
+            alert("আগে '⚙️ ড্রাইভ লিংক' বাটনে ক্লিক করে গুগল স্ক্রিপ্টের লিংকটি সেভ করুন!");
+            return;
+        }
+
+        const billNo = document.getElementById('i_bill').value || "Draft";
+        const customerName = document.getElementById('i_name').value || "Customer";
+        const fileName = `Invoice_${billNo}_${customerName}.pdf`;
+
+        document.getElementById('sync_status').style.display = 'inline';
+        document.getElementById('sync_status').innerText = "⏳ পিডিএফ তৈরি হচ্ছে...";
+        document.getElementById('sync_status').style.color = "#ff9800";
+
+        // ডানদিকের সরাসরি স্ক্রিনের ভিউটি ক্যাপচার করবে
+        const element = document.getElementById('preview_box');
+
+        const opt = {
+            margin:       0,
+            filename:     fileName,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).outputPdf('datauristring').then(function(pdfBase64) {
+            let base64Data = pdfBase64.split(',')[1];
+            
+            document.getElementById('sync_status').innerText = "☁️ ড্রাইভে আপলোড হচ্ছে...";
+            document.getElementById('sync_status').style.color = "#673ab7";
+
+            fetch(driveUrl, {
+                method: 'POST',
+                body: JSON.stringify({ fileName: fileName, base64: base64Data }),
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+            })
+            .then(response => response.text())
+            .then(result => {
+                if(result.includes("Success")) {
+                    document.getElementById('sync_status').innerText = "✔ পিডিএফ ড্রাইভে সেভড!";
+                    document.getElementById('sync_status').style.color = "green";
+                } else {
+                    document.getElementById('sync_status').innerText = "❌ আপলোড ফেইলড!";
+                    document.getElementById('sync_status').style.color = "red";
+                }
+                setTimeout(()=> { document.getElementById('sync_status').style.display = 'none'; }, 4000);
+            })
+            .catch(err => {
+                document.getElementById('sync_status').innerText = "❌ ইন্টারনেট বা লিংক সমস্যা!";
+                document.getElementById('sync_status').style.color = "red";
+                setTimeout(()=> { document.getElementById('sync_status').style.display = 'none'; }, 4000);
+            });
+        }).catch(err => {
+            document.getElementById('sync_status').innerText = "❌ পিডিএফ তৈরিতে সমস্যা!";
+            document.getElementById('sync_status').style.color = "red";
+            setTimeout(()=> { document.getElementById('sync_status').style.display = 'none'; }, 4000);
+        });
+    }
+
+    function loadFromPC() {
+        const savedData = localStorage.getItem('guddi_invoice_db');
+        clearDepositRows();
+
+        if (savedData) {
+            const data = JSON.parse(savedData);
+            document.getElementById('i_bill').value = data.bill || '';
+            document.getElementById('i_name').value = data.name || '';
+            document.getElementById('i_phone').value = data.phone || '';
+            document.getElementById('i_addr').value = data.addr || '';
+            document.getElementById('i_demo').checked = data.demo || false;
+            document.getElementById('i_demo_note').value = data.demo_note || '';
+            toggleDemoNote();
+
+            if(data.date) document.getElementById('i_date').value = data.date;
+            else document.getElementById('i_date').valueAsDate = new Date();
+            
+            document.getElementById('i_due').value = data.due || '';
+            document.getElementById('i_discount').value = data.discount || '';
+
+            let deps = data.deposits || [];
+            
+            if(deps.length === 0) { 
+                if(data.adv1 !== undefined || data.adv !== undefined) {
+                    deps.push({ amt: data.adv1 !== undefined ? data.adv1 : (data.adv || ''), date: data.adv_date1 !== undefined ? data.adv_date1 : (data.adv_date || '') });
+                }
+                if(data.adv2 !== undefined && data.adv2 !== "") deps.push({ amt: data.adv2, date: data.adv_date2 || '' });
+                if(data.adv3 !== undefined && data.adv3 !== "") deps.push({ amt: data.adv3, date: data.adv_date3 || '' });
+            }
+
+            if(deps.length === 0) {
+                addDepositRow(); 
+            } else {
+                deps.forEach(d => addDepositRow(d.amt, d.date));
+            }
+
+            items = data.items || [];
+        } else {
+            let lastBill = localStorage.getItem('guddi_last_bill_no') || "";
+            document.getElementById('i_bill').value = lastBill ? incrementBillNo(lastBill) : "";
+            document.getElementById('i_date').valueAsDate = new Date();
+            addDepositRow();
+        }
+        syncLive(false); 
+    }
+
+    function saveToPC() {
+        const deposits = [];
+        for (let i = 1; i <= depositCount; i++) {
+            let a = document.getElementById('i_adv'+i);
+            let d = document.getElementById('i_adv_date'+i);
+            if(a) deposits.push({ amt: a.value, date: d.value });
+        }
+
+        const data = {
+            bill: document.getElementById('i_bill').value,
+            name: document.getElementById('i_name').value,
+            phone: document.getElementById('i_phone').value,
+            addr: document.getElementById('i_addr').value,
+            date: document.getElementById('i_date').value,
+            due: document.getElementById('i_due').value,
+            discount: document.getElementById('i_discount').value,
+            demo: document.getElementById('i_demo').checked,
+            demo_note: document.getElementById('i_demo_note').value,
+            deposits: deposits,
+            items: items
+        };
+        localStorage.setItem('guddi_invoice_db', JSON.stringify(data));
+        
+        const status = document.getElementById('save_status');
+        status.style.display = 'inline';
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(() => { status.style.display = 'none'; }, 2000);
+    }
+
+    function clearAndSaveData() {
+        if(items.length > 0) {
+            if(confirm("বর্তমান বিলটি ডাটাবেসে সেভ করে নতুন একটি বিল খুলতে চান?")) {
+                saveToHistory();
+                clearEditor();
+            }
+        } else {
+            if(confirm("নতুন বিল খুলতে চান?")) clearEditor();
+        }
+    }
+
+    function saveToHistory() {
+        const due = parseFloat(document.getElementById('i_due').value) || 0;
+        const discount = parseFloat(document.getElementById('i_discount').value) || 0;
+        
+        let totalAdv = 0;
+        const deposits = [];
+        for (let i = 1; i <= depositCount; i++) {
+            let a = document.getElementById('i_adv'+i);
+            let d = document.getElementById('i_adv_date'+i);
+            if(a) {
+                let val = parseFloat(a.value) || 0;
+                deposits.push({ amt: a.value, date: d.value });
+                totalAdv += val;
+            }
+        }
+        
+        const subTotal = items.reduce((sum, item) => sum + item.amt, 0);
+        const grandTotal = (subTotal + due) - discount - totalAdv;
+        const currentBillNo = document.getElementById('i_bill').value;
+
+        const data = {
+            id: Date.now(),
+            bill: currentBillNo,
+            name: document.getElementById('i_name').value,
+            phone: document.getElementById('i_phone').value,
+            addr: document.getElementById('i_addr').value,
+            date: document.getElementById('i_date').value,
+            due: document.getElementById('i_due').value,
+            discount: document.getElementById('i_discount').value,
+            demo: document.getElementById('i_demo').checked,
+            demo_note: document.getElementById('i_demo_note').value,
+            deposits: deposits,
+            items: items,
+            total: grandTotal
+        };
+        
+        let history = JSON.parse(localStorage.getItem('guddi_invoice_history')) || [];
+        history.push(data);
+        localStorage.setItem('guddi_invoice_history', JSON.stringify(history));
+        localStorage.setItem('guddi_last_bill_no', currentBillNo);
+
+        document.getElementById('sync_status').style.display = 'inline';
+        document.getElementById('sync_status').innerText = "✔ ডাটাবেসে সেভড!";
+        document.getElementById('sync_status').style.color = "green";
+        setTimeout(()=> { document.getElementById('sync_status').style.display = 'none'; }, 2000);
+    }
+
+    function clearEditor() {
+        localStorage.removeItem('guddi_invoice_db');
+        items = [];
+        let lastBill = localStorage.getItem('guddi_last_bill_no') || "";
+        document.getElementById('i_bill').value = lastBill ? incrementBillNo(lastBill) : "";
+        
+        document.getElementById('i_name').value = '';
+        document.getElementById('i_phone').value = '';
+        document.getElementById('i_addr').value = '';
+        document.getElementById('i_due').value = '';
+        document.getElementById('i_discount').value = '';
+        document.getElementById('i_demo_note').value = '';
+        
+        if(document.getElementById('i_demo')) document.getElementById('i_demo').checked = false;
+        toggleDemoNote();
+        
+        clearDepositRows();
+        addDepositRow(); 
+
+        document.getElementById('i_date').valueAsDate = new Date();
+        syncLive(true);
+    }
+
+    function showHistory() {
+        let history = JSON.parse(localStorage.getItem('guddi_invoice_history')) || [];
+        let totalSales = history.reduce((sum, b) => sum + (b.total || 0), 0);
+        
+        let html = `
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeHistory()">&times;</span>
+            <h2 style="margin-top:0; margin-bottom:15px; color:#1a252f;">🗂️ সেভ করা বিলসমূহ (ডাটাবেস)</h2>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; background:#f8f9fa; padding:15px; border-radius:5px; border:1px solid #ddd;">
+                <div><strong style="font-size:18px; color:#28a745;">সর্বমোট সেল: ${bdCurrency(totalSales)}</strong></div>
+                <div>
+                    <button class="btn btn-primary" style="padding:6px 12px; font-size:14px;" onclick="backupData()">💾 ডাটা ব্যাকআপ</button>
+                    <label class="btn btn-warning" style="padding:6px 12px; font-size:14px; cursor:pointer; margin-left:5px;">
+                        📂 ডাটা রিস্টোর <input type="file" style="display:none;" onchange="restoreData(event)" accept=".json">
+                    </label>
+                </div>
+            </div>
+            <input type="text" id="search_history" placeholder="🔍 গ্রাহকের নাম, মোবাইল বা বিল নম্বর লিখে খুঁজুন..." style="width:100%; padding:12px; margin-bottom:10px; font-size:15px; border:1px solid #ccc; border-radius:5px; box-sizing:border-box; outline:none;" onkeyup="filterHistory()">
+            <div style="flex:1; overflow-y:auto; border:1px solid #ddd; border-radius:5px;">
+                <table class="history-table" id="history_table_body">
+                    <tr><th>তারিখ</th><th>চালান/বিল নং</th><th>গ্রাহকের নাম</th><th>মোবাইল নম্বর</th><th>মোট টাকা</th><th>অ্যাকশন</th></tr>
+        `;
+        
+        if(history.length === 0) {
+            html += `<tr><td colspan="6" style="text-align:center; color:#555; padding:20px;">কোনো পূর্বের বিল পাওয়া যায়নি।</td></tr>`;
+        } else {
+            history.slice().reverse().forEach((b, index) => {
+                let realIndex = history.length - 1 - index;
+                html += `<tr>
+                    <td>${en2bn(b.date ? b.date.split('-').reverse().join('/') : '')}</td>
+                    <td><b>${b.bill ? en2bn(b.bill) : '-'}</b></td>
+                    <td>${b.name || '-'}</td>
+                    <td>${en2bn(b.phone) || '-'}</td>
+                    <td style="color:#28a745; font-weight:bold;">${bdCurrency(b.total)}</td>
+                    <td>
+                        <button onclick="loadFromHistory(${realIndex})" class="btn btn-info" style="padding: 6px 12px; font-size: 13px;">খুলুন</button>
+                        <button onclick="deleteFromHistory(${realIndex})" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px;">মুছুন</button>
+                    </td>
+                </tr>`;
+            });
+        }
+        html += `</table></div></div>`;
+        document.getElementById('history_modal').innerHTML = html;
+        document.getElementById('history_modal').style.display = 'flex';
+        document.getElementById('search_history').focus();
+    }
+
+    function closeHistory() { document.getElementById('history_modal').style.display = 'none'; }
+
+    function filterHistory() {
+        let filter = document.getElementById('search_history').value.toUpperCase();
+        let table = document.getElementById('history_table_body');
+        let tr = table.getElementsByTagName('tr');
+        for (let i = 1; i < tr.length; i++) {
+            let rowText = tr[i].textContent || tr[i].innerText;
+            if (rowText.toUpperCase().indexOf(filter) > -1) tr[i].style.display = "";
+            else tr[i].style.display = "none";
+        }
+    }
+
+    function backupData() {
+        let history = localStorage.getItem('guddi_invoice_history');
+        if(!history || history === "[]" || history === null) return alert("ব্যাকআপ করার মতো কোনো বিল ডাটাবেসে নেই!");
+        let blob = new Blob([history], {type: "application/json"});
+        let url = URL.createObjectURL(blob);
+        let a = document.createElement('a'); a.href = url;
+        a.download = `Guddi_Backup_${new Date().toISOString().slice(0,10)}.json`; a.click();
+    }
+
+    function restoreData(event) {
+        let file = event.target.files[0];
+        if(!file) return;
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let data = JSON.parse(e.target.result);
+                if(Array.isArray(data)) {
+                    if(confirm("আপনি কি নিশ্চিত এই ব্যাকআপ ফাইলটি রিস্টোর করতে চান?")) {
+                        let currentHistory = JSON.parse(localStorage.getItem('guddi_invoice_history')) || [];
+                        let newHistory = currentHistory.concat(data);
+                        let uniqueHistory = newHistory.filter((val, index, self) => index === self.findIndex((t) => (t.id === val.id)));
+                        localStorage.setItem('guddi_invoice_history', JSON.stringify(uniqueHistory));
+                        alert("ডাটা সফলভাবে রিস্টোর হয়েছে!");
+                        showHistory();
+                    }
+                } else alert("ভুল ফাইল ফরম্যাট!");
+            } catch(err) { alert("ফাইল পড়তে সমস্যা হয়েছে বা ফাইলটি নষ্ট!"); }
+        };
+        reader.readAsText(file); event.target.value = '';
+    }
+
+    function loadFromHistory(index) {
+        if(items.length > 0) if(!confirm("বর্তমান বিলটি সরিয়ে আগের বিলটি খুলতে চান?")) return;
+        let history = JSON.parse(localStorage.getItem('guddi_invoice_history')) || [];
+        let data = history[index];
+        if(data) {
+            document.getElementById('i_bill').value = data.bill || '';
+            document.getElementById('i_name').value = data.name || '';
+            document.getElementById('i_phone').value = data.phone || '';
+            document.getElementById('i_addr').value = data.addr || '';
+            document.getElementById('i_demo').checked = data.demo || false;
+            document.getElementById('i_demo_note').value = data.demo_note || '';
+            toggleDemoNote();
+
+            if(data.date) document.getElementById('i_date').value = data.date;
+            
+            document.getElementById('i_due').value = data.due || '';
+            document.getElementById('i_discount').value = data.discount || '';
+            
+            clearDepositRows();
+            let deps = data.deposits || [];
+            
+            if(deps.length === 0) { 
+                if(data.adv1 !== undefined || data.adv !== undefined) deps.push({ amt: data.adv1 !== undefined ? data.adv1 : (data.adv || ''), date: data.adv_date1 !== undefined ? data.adv_date1 : (data.adv_date || '') });
+                if(data.adv2 !== undefined && data.adv2 !== "") deps.push({ amt: data.adv2, date: data.adv_date2 || '' });
+                if(data.adv3 !== undefined && data.adv3 !== "") deps.push({ amt: data.adv3, date: data.adv_date3 || '' });
+            }
+
+            if(deps.length === 0) {
+                addDepositRow(); 
+            } else {
+                deps.forEach(d => addDepositRow(d.amt, d.date));
+            }
+            
+            items = data.items || [];
+            syncLive(true); closeHistory();
+        }
+    }
+
+    function deleteFromHistory(index) {
+        if(confirm("আপনি কি নিশ্চিত এই বিলটি চিরতরে মুছে ফেলতে চান?")) {
+            let history = JSON.parse(localStorage.getItem('guddi_invoice_history')) || [];
+            history.splice(index, 1);
+            localStorage.setItem('guddi_invoice_history', JSON.stringify(history));
+            showHistory();
+        }
+    }
+
+    function en2bn(numStr) {
+        if (!numStr && numStr !== 0) return "-";
+        return String(numStr).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+    }
+
+    function bdCurrency(num) {
+        if (!num && num !== 0) return "-";
+        let formatted = Number(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        return en2bn(formatted) + "/-";
+    }
+
+    function lockInputs() {
+        const type = document.getElementById('i_type').value;
+        const subType = document.getElementById('i_sub_type');
+        const customText = document.getElementById('i_custom_text');
+        const h = document.getElementById('i_h'), w = document.getElementById('i_w');
+        
+        h.disabled = w.disabled = false;
+        subType.style.display = "none"; customText.style.display = "none";
+        
+        if (type === "পরিবহন খরচ" || type === "ফ্যানলাইট" || type === "পর্দা") {
+            h.disabled = w.disabled = true; h.value = w.value = "";
+            if(type === "পর্দা") {
+                subType.style.display = "block";
+                if (subType.value === "অন্যান্য") { customText.style.display = "block"; customText.placeholder = "পর্দার আইটেমের নাম লিখুন"; }
+            }
+        } else if (type === "অন্যান্য") {
+            customText.style.display = "block"; customText.placeholder = "নতুন আইটেমের নাম লিখুন";
+        }
+        liveCalc();
+    }
+
+    function addEnter(e) { if (e.key === "Enter") pushItem(); }
+
+    function liveCalc() {
+        const type = document.getElementById('i_type').value;
+        const h = parseFloat(document.getElementById('i_h').value) || 0;
+        const w = parseFloat(document.getElementById('i_w').value) || 0;
+        const p = parseFloat(document.getElementById('i_pc').value) || 1; 
+        const r = parseFloat(document.getElementById('i_r').value) || 0;
+
+        let sqft = h * w;
+        let totalQty = 0;
+        let amt = 0;
+
+        if (type === "পরিবহন খরচ" || type === "ফ্যানলাইট" || type === "পর্দা") {
+            amt = p * r;
+            totalQty = p;
+        } else {
+            totalQty = (h > 0 && w > 0) ? sqft * p : p;
+            amt = totalQty * r;
+        }
+
+        let ftDisp = (type !== "পরিবহন খরচ" && type !== "ফ্যানলাইট" && type !== "পর্দা" && (h > 0 && w > 0)) ? en2bn(totalQty.toFixed(2)) : en2bn(totalQty);
+        document.getElementById('l_tft').innerText = ftDisp;
+        document.getElementById('l_amt').innerText = bdCurrency(amt);
+    }
+
+    function pushItem() {
+        const mainType = document.getElementById('i_type').value;
+        let subTypeVal = ""; let customVal = document.getElementById('i_custom_text').value.trim();
+        let displayType = mainType;
+
+        if(mainType === "পর্দা") {
+            subTypeVal = document.getElementById('i_sub_type').value;
+            displayType = subTypeVal === "অন্যান্য" ? `পর্দা-${customVal ? customVal : "অন্যান্য"}` : `পর্দা-${subTypeVal}`;
+        } else if (mainType === "অন্যান্য") displayType = customVal ? customVal : "অন্যান্য";
+
+        const h = parseFloat(document.getElementById('i_h').value) || 0;
+        const w = parseFloat(document.getElementById('i_w').value) || 0;
+        const p = parseFloat(document.getElementById('i_pc').value) || 1;
+        const r = parseFloat(document.getElementById('i_r').value) || 0;
+
+        let sqft = h * w;
+        let totalQty = 0; let amt = 0;
+
+        if (mainType === "পরিবহন খরচ" || mainType === "ফ্যানলাইট" || mainType === "পর্দা") {
+            amt = p * r;
+            totalQty = p;
+        } else {
+            totalQty = (h > 0 && w > 0) ? sqft * p : p;
+            amt = totalQty * r;
+        }
+
+        if (amt <= 0 && mainType !== "পরিবহন খরচ") return;
+
+        const itemObj = { mainType, subType: subTypeVal, customText: customVal, type: displayType, rawH: h, rawW: w, sqft: sqft, pc: p, tFt: totalQty, r, amt };
+
+        if (editIndex === -1) items.push(itemObj);
+        else {
+            items[editIndex] = itemObj; editIndex = -1;
+            const btn = document.getElementById('addBtn');
+            btn.innerHTML = "➕ যোগ করুন"; btn.classList.remove('btn-warning');
+        }
+
+        document.getElementById('i_h').value = ""; document.getElementById('i_w').value = "";
+        document.getElementById('i_pc').value = "1"; document.getElementById('i_r').value = "";
+        document.getElementById('i_custom_text').value = "";
+        
+        liveCalc(); syncLive(true);
+        if (!document.getElementById('i_h').disabled) document.getElementById('i_h').focus();
+        else document.getElementById('i_r').focus();
+    }
+
+    function editItem(index) {
+        editIndex = index; const it = items[index];
+        document.getElementById('i_type').value = it.mainType || "অন্যান্য";
+        if(it.mainType === "পর্দা") document.getElementById('i_sub_type').value = it.subType;
+        lockInputs();
+        if (it.mainType === "অন্যান্য" || (it.mainType === "পর্দা" && it.subType === "অন্যান্য")) document.getElementById('i_custom_text').value = it.customText || "";
+        document.getElementById('i_h').value = it.rawH || ""; document.getElementById('i_w').value = it.rawW || "";
+        document.getElementById('i_pc').value = it.pc || 1; document.getElementById('i_r').value = it.r || "";
+        
+        const btn = document.getElementById('addBtn');
+        btn.innerHTML = "🔄 আপডেট করুন"; btn.classList.add('btn-warning'); liveCalc();
+    }
+
+    function deleteItem(index) { items.splice(index, 1); syncLive(true); }
+
+    function numToWords(n) {
+        if (n <= 0) return "শূন্য";
+        const bnNames = [
+            "", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়", "দশ",
+            "এগারো", "বারো", "তেরো", "চৌদ্দ", "পনেরো", "ষোলো", "সতেরো", "আঠারো", "উনিশ", "বিশ",
+            "একুশ", "বাইশ", "তেইশ", "চব্বিশ", "পঁচিশ", "ছাব্বিশ", "সাতাশ", "আটাশ", "ঊনত্রিশ", "ত্রিশ",
+            "একত্রিশ", "বত্রিশ", "তেত্রিশ", "চৌত্রিশ", "পঁয়ত্রিশ", "ছত্রিশ", "সাতত্রিশ", "আটত্রিশ", "ঊনচল্লিশ", "চল্লিশ",
+            "একচল্লিশ", "বিয়াল্লিশ", "তেতাল্লিশ", "চৌয়াল্লিশ", "পঁয়তাল্লিশ", "ছেচল্লিশ", "সাতচল্লিশ", "আটচল্লিশ", "ঊনপঞ্চাশ", "পঞ্চাশ",
+            "একান্ন", "বায়ান্ন", "তিপ্পান্ন", "চুয়ান্ন", "পঞ্চান্ন", "ছাপ্পান্ন", "সাতান্ন", "আটান্ন", "ঊনষাট", "ষাট",
+            "একষট্টি", "বাষট্টি", "তেষট্টি", "চৌষট্টি", "পঁয়ষট্টি", "ছেষট্টি", "সাতষট্টি", "আটষট্টি", "ঊনসত্তর", "সত্তর",
+            "একাত্তর", "বাহাত্তর", "তিয়াত্তর", "চুয়াত্তর", "পঁচাত্তর", "ছিয়াত্তর", "সাতাত্তর", "আটাত্তর", "ঊনআশি", "আশি",
+            "একাশি", "বিরাশি", "তিরাশি", "চুরাশি", "পঁচাশি", "ছিয়াশি", "সাতাশি", "আটাশি", "ঊননব্বই", "নব্বই",
+            "একানব্বই", "বিরানব্বই", "তিরানব্বই", "চুরানব্বই", "পঁচানব্বই", "ছিয়ানব্বই", "সাতানব্বই", "আটানব্বই", "নিরানব্বই"
+        ];
+        
+        let str = "";
+        let num = Math.floor(n);
+        
+        if (num >= 10000000) { str += numToWords(Math.floor(num / 10000000)) + " কোটি "; num %= 10000000; }
+        if (num >= 100000) { str += bnNames[Math.floor(num / 100000)] + " লক্ষ "; num %= 100000; }
+        if (num >= 1000) { str += bnNames[Math.floor(num / 1000)] + " হাজার "; num %= 1000; }
+        if (num >= 100) { str += bnNames[Math.floor(num / 100)] + " শত "; num %= 100; }
+        if (num > 0) { str += bnNames[num]; }
+        
+        return str.trim();
+    }
+
+    function getTemplate(copyName, isLiveView, scaleCls) {
+        const bill = document.getElementById('i_bill').value;
+        const name = document.getElementById('i_name').value;
+        const phone = document.getElementById('i_phone').value;
+        const addr = document.getElementById('i_addr').value;
+        const dateRaw = document.getElementById('i_date').value;
+        const isDemo = document.getElementById('i_demo') ? document.getElementById('i_demo').checked : false;
+        const demoNote = document.getElementById('i_demo_note').value.trim();
+        const dateStr = dateRaw ? dateRaw.split('-').reverse().join('/') : "";
+        const due = parseFloat(document.getElementById('i_due').value) || 0;
+        const discount = parseFloat(document.getElementById('i_discount').value) || 0;
+        
+        let totalAdv = 0;
+        let advLines = "";
+        let displayIndex = 1;
+        
+        for (let i = 1; i <= depositCount; i++) {
+            let amtInput = document.getElementById('i_adv'+i);
+            let dateInput = document.getElementById('i_adv_date'+i);
+            if(amtInput) {
+                let val = parseFloat(amtInput.value) || 0;
+                let dStr = dateInput.value ? dateInput.value.split('-').reverse().join('/') : "";
+                if (val > 0) {
+                    totalAdv += val;
+                    let labelName = getOrdinal(displayIndex);
+                    advLines += `<tr><td>${labelName} জমা ${dStr ? '('+en2bn(dStr)+')' : ''} (-):</td><td style="text-align:right">${bdCurrency(val)}</td></tr>`;
+                    displayIndex++;
+                }
+            }
+        }
+
+        const subTotal = items.reduce((sum, item) => sum + item.amt, 0);
+        const grandTotal = (subTotal + due) - discount - totalAdv;
+        const words = grandTotal > 0 ? numToWords(Math.round(grandTotal)) + " টাকা মাত্র" : "শূণ্য টাকা";
+
+        const generateRowsHtml = items.map((it, i) => {
+            let isNoFt = (it.mainType === "পর্দা" || it.mainType === "পরিবহন খরচ" || it.mainType === "ফ্যানলাইট");
+            let displaySize = "-";
+            if (it.rawH && it.rawW) displaySize = `${en2bn(it.rawH)}'x${en2bn(it.rawW)}'`;
+            else if (it.size && it.size !== "-" && it.size !== 0) displaySize = en2bn(it.size);
+
+            let displaySingleSqft = "-";
+            if (it.rawH && it.rawW) displaySingleSqft = en2bn(((it.sqft % 1 === 0) ? it.sqft : it.sqft.toFixed(2)));
+            
+            let displayPc = en2bn(it.pc || 1);
+            let tft = it.tFt || it.sqft || 0;
+            let displayTft = (!isNoFt && tft > 0) ? en2bn(tft % 1 === 0 ? tft : tft.toFixed(2)) : "-";
+
+            return `
+            <tr>
+                <td>${en2bn(i + 1)}</td>
+                <td style="text-align:left; white-space: normal;">${it.type}</td>
+                <td style="white-space: nowrap;">${displaySize}</td>
+                <td style="white-space: nowrap;">${displaySingleSqft}</td>
+                <td>${displayPc}</td>
+                <td>${displayTft}</td>
+                <td style="white-space: nowrap;">${bdCurrency(it.r || it.rate)}</td>
+                <td style="white-space: nowrap;">${bdCurrency(it.amt)}</td>
+                ${isLiveView ? `<td class="no-print"><button class="action-edit" onclick="editItem(${i})">Edit</button> <button class="action-del" onclick="deleteItem(${i})">X</button></td>` : ''}
+            </tr>`;
+        }).join('');
+
+        let headerHtml = "";
+        let demoNoteHtml = "";
+
+        if (!isDemo) {
+            headerHtml = `
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
+                    <div style="text-align: left; flex: 1.6;">
+                        <h1 style="margin: 0; font-size: 28px; color: #111; font-weight: bold;">গুড্ডি এন্টারপ্রাইজ</h1>
+                        <p style="margin: 2px 0 0 0; font-size: 13px; color: #333;">থাই-অ্যালুমিনিয়াম, গ্লাস, হার্ডওয়্যার ও সিলিং এর নির্ভরযোগ্য প্রতিষ্ঠান</p>
+                        <p style="margin: 3px 0 0 0; font-size: 12px; color: #444;"><b>ডিলারঃ</b> ALTECH, EDF Aluminium, Nasir Glass, T One</p>
+                        <p style="margin: 4px 0 0 0; font-size: 13px; color: #222;">প্রোঃ মিজানুর রহমান আকন্দ</p>
+                        <p style="margin: 0; font-size: 13px; color: #222;">পরিচালনাঃ অন্তর</p>
+                    </div>
+                    <div style="text-align: right; flex: 1; font-size: 12px; color: #222; line-height: 1.5; padding-top: 22px;">
+                        <p style="margin: 0; font-size: 13px;"><b>আনন্দবাজার, নাগড়া, নেত্রকোণা।</b></p>
+                        <p style="margin: 0;"><b>মোবাইলঃ</b> ০১৬৮৯-৩৫২৭৭২, ০১৭১৪-৭২০৭৬৮</p>
+                        <p style="margin: 0;">০১৭৪২-৯১১৪৪৬ (নুর/রিগান)</p>
+                    </div>
+                </div>
+            `;
+        } else {
+            headerHtml = `<h2 style="margin: 0; padding-top: 10px; color: #555; text-align:center; width:100%;">ইনভয়েস</h2>`;
+            if(demoNote) {
+                demoNoteHtml = `<div style="margin-bottom:15px; padding:6px; border:1px dotted #555; font-size:14px; line-height:1.5; text-align:left; color:#000;">${demoNote.replace(/\n/g, '<br>')}</div>`;
+            }
+        }
+
+        let paidBadgeHtml = (grandTotal <= 0 && items.length > 0) ? `<div class="paid-badge">PAID</div>` : '';
+
+        return `
+        <div class="${scaleCls}" style="height: 100%; display: flex; flex-direction: column; position: relative;">
+            ${isDemo ? '' : `<div class="watermark">গুড্ডি এন্টারপ্রাইজ</div>`}
+            <div class="copy-badge">${copyName}${isDemo ? ' (Demo)' : ''}</div>
+            <div class="bill-header">${headerHtml}</div>
+            <div class="bill-info">
+                <div class="info-row">
+                    <div class="info-group" style="flex: 2;"><strong>চালান/বিল নং:</strong><div class="info-val">${en2bn(bill)}</div></div>
+                    <div class="info-group" style="flex: 1.2;"><strong>তারিখ:</strong><div class="info-val">${en2bn(dateStr)}</div></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-group" style="flex: 2;"><strong>নাম:</strong><div class="info-val">${name}</div></div>
+                    <div class="info-group" style="flex: 1.2;"><strong>ফোন নম্বর:</strong><div class="info-val">${en2bn(phone)}</div></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-group" style="width: 100%;"><strong>ঠিকানা:</strong><div class="info-val">${addr}</div></div>
+                </div>
+            </div>
+            ${demoNoteHtml}
+            
+            <div style="margin-bottom: 5px;">
+                <table class="bill-table">
+                    <thead><tr>
+                        <th width="40">নং</th>
+                        <th>আইটেম</th>
+                        <th>সাইজ (HxW)</th>
+                        <th>Sqft</th>
+                        <th>পরিমাণ</th>
+                        <th>সর্বমোট (Sqft)</th>
+                        <th>রেট</th>
+                        <th>টাকা</th>
+                        ${isLiveView ? '<th class="no-print">Actions</th>' : ''}
+                    </tr></thead>
+                    <tbody>
+                        ${generateRowsHtml}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="bill-footer">
+                <div class="words-box">
+                    <div style="margin-bottom: 5px;"><b>কথায়:</b> <span style="text-decoration: underline;">${words}</span></div>
+                    ${paidBadgeHtml}
+                </div>
+                <div class="total-box">
+                    <table>
+                        <tr><td>মোট টাকা:</td><td style="text-align:right">${bdCurrency(subTotal)}</td></tr>
+                        ${due > 0 ? `<tr><td>পূর্বের বকেয়া (+):</td><td style="text-align:right">${bdCurrency(due)}</td></tr>` : ''}
+                        ${advLines}
+                        ${discount > 0 ? `<tr><td>ডিসকাউন্ট (-):</td><td style="text-align:right">${bdCurrency(discount)}</td></tr>` : ''}
+                        <tr class="grand"><td>নিট প্রদেয়:</td><td style="text-align:right">${bdCurrency(grandTotal)}</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="signatures">
+                <div class="sig-line">ক্রেতার স্বাক্ষর</div>
+                <div class="sig-line">বিক্রেতার স্বাক্ষর</div>
+            </div>
+            <div class="footer-greetings"><p class="thanks">ধন্যবাদ, আবার আসবেন :)</p><p class="policy">বিক্রিত পন্য ফেরত যোগ্য নয়।</p></div>
+        </div>`;
+    }
+
+    function syncLive(save = true) {
+        let scaleClass = "";
+        if (items.length >= 22) scaleClass = "ultra-compact";
+        else if (items.length >= 13) scaleClass = "super-compact";
+        else if (items.length >= 8) scaleClass = "compact";
+
+        document.getElementById('preview_box').innerHTML = getTemplate("Live Preview", true, scaleClass);
+        document.getElementById('print_client').innerHTML = getTemplate("গ্রাহক কপি", false, scaleClass);
+        document.getElementById('print_shop').innerHTML = getTemplate("শপ কপি", false, scaleClass);
+        if (save) saveToPC();
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); clearAndSaveData(); }
+        if (e.ctrlKey && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); window.print(); }
+    });
+</script>
+
+</body>
+</html>
